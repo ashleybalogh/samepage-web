@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SamePage</title>
+<!--
+  The invite landing page (SamePage PRD 5.6).
+
+  A friend taps an invite link in a messenger and lands here with no app and
+  no account. The page says one thing in the inviter's voice, from the
+  inviter's side only, since the friend has not imported yet: who is asking,
+  what they are reading and how far, and how to get in. The overlap ("14
+  books you've both read") is the app's to show, after import.
+
+  Static on purpose. It asks the database for one preview with the anon key,
+  which is public by design; invite_preview() is the one function a
+  signed-out caller may run, and it answers only for a token someone issued.
+-->
+<style>
+  body { margin: 0; background: #FBF9F4; color: #221E1B; font: 17px/1.5 Georgia, "Source Serif 4", serif; }
+  main { max-width: 34rem; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+  h1 { font-weight: 600; font-size: 1.7rem; line-height: 1.25; margin: 0 0 1rem; }
+  p { margin: 0 0 1rem; }
+  .meta { color: #6E655C; font: 15px/1.5 -apple-system, "Segoe UI", "Source Sans 3", sans-serif; }
+  .cover { width: 96px; border-radius: 4px; display: block; margin: 0 0 1.5rem; }
+  a.open { display: inline-block; background: #6D2233; color: #FFFDF8; text-decoration: none; padding: .9rem 1.4rem; border-radius: 8px; font: 600 17px -apple-system, "Segoe UI", "Source Sans 3", sans-serif; margin: .5rem 0 1rem; }
+  code { font-size: 1.1rem; letter-spacing: .04em; background: #EFE9DE; padding: .2rem .5rem; border-radius: 4px; }
+  hr { border: 0; border-top: 1px solid #E5DFD5; margin: 2rem 0; }
+</style>
+</head>
+<body>
+<main id="main"><p class="meta">One moment.</p></main>
+<script>
+(async () => {
+  // The app project. The anon key is public by design: row-level security
+  // and function grants decide what it can reach, and here that is one
+  // function answering one token.
+  const SUPABASE_URL = "https://fxmaobnjnjtfglnrsfxb.supabase.co";
+  const ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ4bWFvYm5qbmp0ZmdsbnJzZnhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg3OTY5NTgsImV4cCI6MjEwNDM3Mjk1OH0.DpHEt21mHOpr239EnTDBD2Yz0tO4_z8swHlSG8BymH8";
+
+  const main = document.getElementById("main");
+  const esc = (s) => String(s)
+    .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+  const token = (new URL(location.href).searchParams.get("t") || "").trim().toLowerCase();
+
+  const broken = () => {
+    main.innerHTML =
+      "<h1>This invite link doesn't work.</h1>" +
+      "<p class=\"meta\">Ask your friend for a fresh one from People in SamePage.</p>";
+  };
+
+  if (!/^[0-9a-f]{32}$/.test(token)) return broken();
+
+  let preview = null;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/invite_preview`, {
+      method: "POST",
+      headers: {
+        "apikey": ANON_KEY,
+        "Authorization": `Bearer ${ANON_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ p_token: token }),
+    });
+    if (res.ok) preview = await res.json();
+  } catch (_) {
+    preview = null;
+  }
+  if (!preview || !preview.handle) return broken();
+
+  const name = preview.display_name || preview.handle;
+  const r = (preview.reading || [])[0];
+  const books = preview.shelf_count === 1 ? "one book" : `${Number(preview.shelf_count).toLocaleString()} books`;
+  const where = !r ? "" :
+    r.current_chapter !== null ? `${esc(name)} is at chapter ${r.current_chapter} of <i>${esc(r.work.title)}</i>.` :
+    r.current_pct !== null ? `${esc(name)} is ${Math.round(Number(r.current_pct))}% into <i>${esc(r.work.title)}</i>.` :
+    `${esc(name)} is reading <i>${esc(r.work.title)}</i>.`;
+
+  document.title = `${name} is on SamePage`;
+  main.innerHTML =
+    (r && r.work.cover_url ? `<img class="cover" src="${esc(r.work.cover_url)}" alt="">` : "") +
+    `<h1>${esc(name)} is on SamePage.</h1>` +
+    `<p>${where || `${esc(name)} has ${books} on the shelf.`}</p>` +
+    `<p class="meta">SamePage is where friends read the same book without spoiling it for each other. Follow ${esc(name)} and you'll see their thoughts on a book as you reach them, and they'll see yours.</p>` +
+    `<a class="open" href="samepage://invite/${esc(token)}">Open in SamePage</a>` +
+    `<p class="meta">Or, in the app, go to People and enter this code:<br><code>${esc(token)}</code></p>` +
+    `<hr><p class="meta">@${esc(preview.handle)} · ${books} on the shelf</p>`;
+})();
+</script>
+</body>
+</html>
