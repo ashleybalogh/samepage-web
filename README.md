@@ -1,6 +1,7 @@
 # samepage-web
 
-The public web pages for SamePage, served by GitHub Pages. The app itself
+The public web pages for Well Read Friends (working name
+SamePage), served by GitHub Pages. The app itself
 lives in a private repository.
 
 - `invite/` — the invite landing page. A friend who taps an invite link lands
