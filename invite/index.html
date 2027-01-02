@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SamePage</title>
+<title>Well Read Friends</title>
 <!--
   The invite landing page (SamePage PRD 5.6).
 
@@ -48,7 +48,7 @@
   const broken = () => {
     main.innerHTML =
       "<h1>This invite link doesn't work.</h1>" +
-      "<p class=\"meta\">Ask your friend for a fresh one from People in SamePage.</p>";
+      "<p class=\"meta\">Ask your friend to send you a fresh one.</p>";
   };
 
   if (!/^[0-9a-f]{32}$/.test(token)) return broken();
@@ -78,14 +78,14 @@
     r.current_pct !== null ? `${esc(name)} is ${Math.round(Number(r.current_pct))}% into <i>${esc(r.work.title)}</i>.` :
     `${esc(name)} is reading <i>${esc(r.work.title)}</i>.`;
 
-  document.title = `${name} is on SamePage`;
+  document.title = `${name} invited you to Well Read Friends`;
   main.innerHTML =
     (r && r.work.cover_url ? `<img class="cover" src="${esc(r.work.cover_url)}" alt="">` : "") +
-    `<h1>${esc(name)} is on SamePage.</h1>` +
+    `<h1>Let's be Well Read Friends.</h1>` +
     `<p>${where || `${esc(name)} has ${books} on the shelf.`}</p>` +
-    `<p class="meta">SamePage is where friends read the same book without spoiling it for each other. Follow ${esc(name)} and you'll see their thoughts on a book as you reach them, and they'll see yours.</p>` +
-    `<a class="open" href="samepage://invite/${esc(token)}">Open in SamePage</a>` +
-    `<p class="meta">Or, in the app, go to People and enter this code:<br><code>${esc(token)}</code></p>` +
+    `<p class="meta">On Well Read Friends, you find your next book through people you know. Follow ${esc(name)} and you'll see their thoughts on a book as you reach them, and they'll see yours.</p>` +
+    `<a class="open" href="samepage://invite/${esc(token)}">Open in the app</a>` +
+    `<p class="meta">Or, in the app, go to Friends, tap "Add a friend", then "I have an invite from a friend", and paste this code:<br><code>${esc(token)}</code></p>` +
     `<hr><p class="meta">@${esc(preview.handle)} · ${books} on the shelf</p>`;
 })();
 </script>
