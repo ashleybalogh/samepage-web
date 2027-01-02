@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Well Read Friends</title>
-<meta name="description" content="Find your next book through your friends.">
+<title>Well Read Friends, a book app for Android</title>
+<meta name="description" content="An Android app for finding your next book through your friends, and reading it together.">
 <meta property="og:title" content="Well Read Friends">
-<meta property="og:description" content="Find your next book through your friends.">
+<meta property="og:description" content="An Android app for finding your next book through your friends, and reading it together.">
 <!-- Kept out of search engines for now. Take this line out when the site is announced. -->
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
@@ -46,6 +46,7 @@
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.1875rem/1.55 var(--serif); }
   h1, h2, p, ul { margin: 0; }
+  p, li { text-wrap: pretty; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
   .hero { background: var(--oxblood); color: var(--cream); }
@@ -133,7 +134,7 @@
     <p class="tagline">Find your next book through your friends.</p>
     <div id="ask" hidden>
       <button class="button" id="have" type="button">I have an invite</button>
-      <p class="small">It’s on Android, and invite only for now. If a friend uses it, ask them for their link.</p>
+      <p class="small">Well Read Friends is an Android app. It’s invite only for now, so you’ll need a link from a friend who has it.</p>
     </div>
     <!-- Without JavaScript this is what shows, and a code still works. -->
     <form class="paste" id="paste" action="invite/" method="get">
@@ -150,7 +151,7 @@
 <main class="wrap">
   <section>
     <h2>See what your friends are reading</h2>
-    <p class="lead">You’ll see what they’re in the middle of, what they thought of the last one, and what they think you should read next.</p>
+    <p class="lead">Find out who’s reading what, if they liked it, and what they think you’d like.</p>
     <div class="books">
       <div class="book">
         <svg viewBox="0 0 190 285" aria-hidden="true"><rect width="190" height="285" fill="#2F5D73"/><g fill="none" stroke="#F1E3C4" stroke-width="1.5"><rect x="12" y="12" width="166" height="261"/><path d="M95 250V150M95 220Q60 210 52 176Q88 180 95 220ZM95 200Q130 190 138 156Q102 160 95 200ZM95 168Q74 158 72 134Q94 142 95 168Z"/></g><g fill="#F1E3C4" font-family="Source Serif 4, Georgia, serif" text-anchor="middle"><text x="95" y="62" font-size="27" font-weight="600">Jane Eyre</text><text x="95" y="86" font-size="14">Charlotte Brontë</text></g></svg>
@@ -169,7 +170,7 @@
 
   <section>
     <h2>Read a book together, even months apart</h2>
-    <p class="lead">You’ll see what your friends thought as you get to each chapter, and nothing from further on.<span id="invite-to-try" hidden> Slide your ribbon along to try it.</span></p>
+    <p class="lead">Your friends leave thoughts as they read. You’ll see each one when you get to that chapter, so nobody spoils the ending.<span id="invite-to-try" hidden> Slide your ribbon along to try it.</span></p>
     <div class="try" id="try" hidden>
       <p class="which"><i>Pride and Prejudice</i>, Jane Austen</p>
       <div class="line" id="line">
@@ -187,12 +188,12 @@
 
   <section class="pair">
     <div>
-      <h2>Bring your Goodreads books</h2>
-      <p class="lead">Your shelves, ratings and reviews come with them, so you don’t start from nothing.</p>
+      <h2>Coming from Goodreads?</h2>
+      <p class="lead">Bring your shelves, ratings and reviews with you.</p>
     </div>
     <div>
-      <h2>Nobody can pay to be suggested</h2>
-      <p class="lead">Book suggestions come from your friends. There are no ads.</p>
+      <h2>No ads, and no paid picks</h2>
+      <p class="lead">Your friends suggest books because they liked them. Nobody can pay for a spot.</p>
     </div>
   </section>
 
@@ -254,7 +255,7 @@
     const ch = Number($("at").value);
     const place = (ch - 1) / (LAST - 1);
     const ahead = said.filter((t) => t.ch > ch).length;
-    const left = ahead === 0 ? "" : `${ahead === 1 ? "1 thought" : `${ahead} thoughts`} ahead of you.`;
+    const left = ahead === 0 ? "" : `${ahead} more ${ahead === 1 ? "thought" : "thoughts"}, further on in the book.`;
     $("line").style.setProperty("--at", place);
     $("where").textContent = `You’re on chapter ${ch} of ${LAST}.`;
     $("at").setAttribute("aria-valuetext", `Chapter ${ch} of ${LAST}. ${left}`);
