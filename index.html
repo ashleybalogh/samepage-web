@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Well Read Friends</title>
+<meta name="description" content="Find your next book through your friends.">
+<meta property="og:title" content="Well Read Friends">
+<meta property="og:description" content="Find your next book through your friends.">
+<!-- Kept out of search engines for now. Take this line out when the site is announced. -->
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/source-serif-4-600.woff2" as="font" type="font/woff2" crossorigin>
+<!--
+  The front page. Static, and it asks nobody for anything: the fonts are
+  served from here, the covers are drawn in the page, and an invite is only
+  looked up once the reader is on the invite page.
+
+  Colours, type and the two ribbons are the app's own. The top is the app's
+  sign-in screen made large, the same in light and dark.
+-->
+<style>
+  @font-face { font-family: "Source Serif 4"; font-weight: 400; font-display: swap; src: url(fonts/source-serif-4-400.woff2) format("woff2"); }
+  @font-face { font-family: "Source Serif 4"; font-weight: 400; font-style: italic; font-display: swap; src: url(fonts/source-serif-4-400-italic.woff2) format("woff2"); }
+  @font-face { font-family: "Source Serif 4"; font-weight: 600; font-display: swap; src: url(fonts/source-serif-4-600.woff2) format("woff2"); }
+  @font-face { font-family: "Source Sans 3"; font-weight: 400; font-display: swap; src: url(fonts/source-sans-3-400.woff2) format("woff2"); }
+  @font-face { font-family: "Source Sans 3"; font-weight: 600; font-display: swap; src: url(fonts/source-sans-3-600.woff2) format("woff2"); }
+
+  :root {
+    --paper: #FBF9F4; --ink: #221E1B; --soft: #5F564E; --faint: #736A60;
+    --rule: #E0D8CB; --accent: #6D2233; --jess: #2F5D73; --rae: #A8741A;
+    --oxblood: #6D2233; --cream: #FBF3E4; --gold: #E0A63A;
+    --serif: "Source Serif 4", Georgia, serif;
+    --sans: "Source Sans 3", "Segoe UI", -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #1B1715; --ink: #F1EAE0; --soft: #C2B7AA; --faint: #A59A8E;
+      --rule: #3A322D; --accent: #DB8F86; --jess: #86B5CB; --rae: #DDB062;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.1875rem/1.55 var(--serif); }
+  h1, h2, p, ul { margin: 0; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  .hero { background: var(--oxblood); color: var(--cream); }
+  .hero .wrap { display: flex; flex-direction: column; }
+  .ribbons { display: block; width: 190px; height: 322px; margin-left: 22px; }
+  .hero h1 { font-weight: 600; font-size: 2.875rem; line-height: 1.06; letter-spacing: -.01em; margin-top: 30px; }
+  .tagline { font-size: 1.3125rem; line-height: 1.4; margin-top: 12px; }
+  .say { padding-bottom: 44px; }
+  .button { display: inline-block; font: 600 1.125rem/1 var(--sans); background: var(--cream); color: var(--oxblood); border: 0; border-radius: 8px; padding: 17px 24px; margin-top: 28px; cursor: pointer; }
+  .hero :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .small { font: 400 1rem/1.45 var(--sans); margin-top: 16px; max-width: 30em; }
+
+  .paste { margin-top: 28px; max-width: 440px; }
+  .paste label { display: block; font: 400 1.0625rem/1.4 var(--sans); margin-bottom: 8px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .paste input { flex: 1 1 210px; min-width: 0; font: 400 1.0625rem/1.2 var(--sans); color: #221E1B; background: #FFFDF8; border: 0; border-radius: 8px; padding: 15px 14px; }
+  .paste input::placeholder { color: #736A60; opacity: 1; }
+  .paste .button { margin: 0; }
+
+  section { padding-top: 76px; }
+  h2 { font-weight: 600; font-size: 1.875rem; line-height: 1.2; max-width: 20em; }
+  .lead { color: var(--soft); margin-top: 12px; max-width: 34em; }
+
+  .books { display: grid; gap: 34px; margin-top: 36px; }
+  .book { display: grid; grid-template-columns: 116px 1fr; gap: 20px; align-items: center; }
+  .book svg { width: 100%; height: auto; display: block; border-radius: 4px; }
+  .book p { line-height: 1.45; }
+
+  /* The app's place line: one line is the whole book. */
+  .try { margin-top: 40px; }
+  .which { font: 400 1.0625rem/1.4 var(--sans); color: var(--soft); }
+  .which i { font-family: var(--serif); color: var(--ink); }
+  .line { position: relative; height: 100px; margin-top: 18px; }
+  .track, .gone { position: absolute; top: 30px; left: 0; height: 4px; }
+  .track { right: 0; background: var(--rule); }
+  .gone { background: var(--accent); width: calc(14px + (100% - 28px) * var(--at)); }
+  .friend { position: absolute; top: 30px; width: 24px; height: 42px; left: calc(2px + (100% - 28px) * var(--p)); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+  .name { position: absolute; top: 0; left: 0; font: 400 1rem/1.4 var(--sans); color: var(--soft); white-space: nowrap; }
+  .name.you { color: var(--accent); font-weight: 600; }
+  .line input { -webkit-appearance: none; appearance: none; position: absolute; top: 30px; left: 0; width: 100%; height: 64px; margin: 0; background: none; cursor: grab; touch-action: pan-y; }
+  .line input:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+  .line input::-webkit-slider-runnable-track { height: 64px; background: none; }
+  .line input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 62px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
+  .line input::-moz-range-track { height: 64px; background: none; }
+  .line input::-moz-range-thumb { width: 28px; height: 62px; border: 0; border-radius: 0; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
+  .where { font: 400 1rem/1.4 var(--sans); color: var(--soft); }
+  .thoughts { list-style: none; padding: 0; margin-top: 22px; max-width: 36em; }
+  .thoughts li { padding: 16px 0; border-top: 1px solid var(--rule); }
+  .by { font: 400 .9375rem/1.4 var(--sans); color: var(--faint); display: block; margin-bottom: 3px; }
+  .by b { font-weight: 600; color: var(--ink); }
+  .ahead { color: var(--soft); font-style: italic; }
+  .note { font: 400 .9375rem/1.5 var(--sans); color: var(--faint); margin-top: 20px; }
+
+  .pair { display: grid; gap: 52px; }
+  .pair h2 { font-size: 1.5625rem; }
+  footer { margin-top: 84px; border-top: 1px solid var(--rule); padding: 26px 0 48px; font: 400 .9375rem/1.6 var(--sans); color: var(--faint); }
+
+  @media (min-width: 820px) {
+    .wrap { padding: 0 48px; }
+    .hero .wrap { flex-direction: row-reverse; justify-content: space-between; gap: 48px; min-height: 620px; }
+    .ribbons { width: 330px; height: 560px; margin: 0 20px 0 0; flex: 0 1 330px; min-width: 200px; }
+    .say { align-self: flex-end; padding-bottom: 72px; }
+    .hero h1 { font-size: 5.25rem; line-height: 1; letter-spacing: -.02em; max-width: 6em; }
+    .tagline { font-size: 1.625rem; margin-top: 20px; }
+    section { padding-top: 112px; }
+    h2 { font-size: 2.5rem; }
+    .books { grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 48px; }
+    .book { display: block; }
+    .book svg { width: 190px; }
+    .book p { margin-top: 20px; max-width: 17em; }
+    .pair { grid-template-columns: 1fr 1fr; gap: 64px; }
+    .pair h2 { font-size: 1.75rem; }
+    footer { margin-top: 120px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <svg class="ribbons" viewBox="0 0 330 560" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+    <path d="M0 0H155V560L77.5 500L0 560Z" fill="#FBF3E4"/>
+    <path d="M172 0H327V370L249.5 310L172 370Z" fill="#E0A63A"/>
+  </svg>
+  <div class="say">
+    <h1>Well Read Friends</h1>
+    <p class="tagline">Find your next book through your friends.</p>
+    <div id="ask" hidden>
+      <button class="button" id="have" type="button">I have an invite</button>
+      <p class="small">It’s on Android, and invite only for now. If a friend uses it, ask them for their link.</p>
+    </div>
+    <!-- Without JavaScript this is what shows, and a code still works. -->
+    <form class="paste" id="paste" action="invite/" method="get">
+      <label for="link">Paste the link or code your friend sent you.</label>
+      <div class="row">
+        <input id="link" name="t" placeholder="Link or code" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="wrong" required>
+        <button class="button" type="submit">Open my invite</button>
+      </div>
+      <p class="small" id="wrong" role="alert"></p>
+    </form>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section>
+    <h2>See what your friends are reading</h2>
+    <p class="lead">You’ll see what they’re in the middle of, what they thought of the last one, and what they think you should read next.</p>
+    <div class="books">
+      <div class="book">
+        <svg viewBox="0 0 190 285" aria-hidden="true"><rect width="190" height="285" fill="#2F5D73"/><g fill="none" stroke="#F1E3C4" stroke-width="1.5"><rect x="12" y="12" width="166" height="261"/><path d="M95 250V150M95 220Q60 210 52 176Q88 180 95 220ZM95 200Q130 190 138 156Q102 160 95 200ZM95 168Q74 158 72 134Q94 142 95 168Z"/></g><g fill="#F1E3C4" font-family="Source Serif 4, Georgia, serif" text-anchor="middle"><text x="95" y="62" font-size="27" font-weight="600">Jane Eyre</text><text x="95" y="86" font-size="14">Charlotte Brontë</text></g></svg>
+        <p>Jess finished <i>Jane Eyre</i> and gave it 4.5.</p>
+      </div>
+      <div class="book">
+        <svg viewBox="0 0 190 285" aria-hidden="true"><rect width="190" height="285" fill="#D9A441"/><circle cx="95" cy="108" r="58" fill="#FBF3E4"/><path d="M0 190Q50 168 95 188T190 182V285H0Z" fill="#3A2A1E"/><g fill="#FBF3E4" font-family="Source Serif 4, Georgia, serif" text-anchor="middle"><text x="95" y="232" font-size="22" font-weight="600">The Moonstone</text><text x="95" y="255" font-size="14">Wilkie Collins</text></g></svg>
+        <p>Rae recommended <i>The Moonstone</i>. “You’ll like the butler.”</p>
+      </div>
+      <div class="book">
+        <svg viewBox="0 0 190 285" aria-hidden="true"><rect width="190" height="285" fill="#4F6B3A"/><g fill="#E7DDB8"><path d="M0 285V228L46 200L95 222L146 190L190 212V285Z" opacity=".35"/><path d="M0 285V254L60 232L120 250L190 226V285Z" opacity=".6"/></g><g fill="#F4ECD2" font-family="Source Serif 4, Georgia, serif"><text x="16" y="52" font-size="25" font-weight="600">Middle-</text><text x="16" y="80" font-size="25" font-weight="600">march</text><text x="16" y="106" font-size="14">George Eliot</text></g></svg>
+        <p>Mo is on chapter 12 of <i>Middlemarch</i>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Read a book together, even months apart</h2>
+    <p class="lead">You’ll see what your friends thought as you get to each chapter, and nothing from further on.<span id="invite-to-try" hidden> Slide your ribbon along to try it.</span></p>
+    <div class="try" id="try" hidden>
+      <p class="which"><i>Pride and Prejudice</i>, Jane Austen</p>
+      <div class="line" id="line">
+        <div class="track"></div><div class="gone"></div>
+        <div class="friend" style="--p:.65;background:var(--rae)"></div>
+        <div class="friend" style="--p:1;background:var(--jess)"></div>
+        <div id="names" aria-hidden="true"></div>
+        <input type="range" id="at" min="1" max="61" value="21" autocomplete="off" aria-label="The chapter you’re on">
+      </div>
+      <p class="where" id="where"></p>
+      <ul class="thoughts" id="thoughts"></ul>
+    </div>
+    <p class="note">Jess, Rae and Mo are made up, to show how it works.</p>
+  </section>
+
+  <section class="pair">
+    <div>
+      <h2>Bring your Goodreads books</h2>
+      <p class="lead">Your shelves, ratings and reviews come with them, so you don’t start from nothing.</p>
+    </div>
+    <div>
+      <h2>Nobody can pay to be suggested</h2>
+      <p class="lead">Book suggestions come from your friends. There are no ads.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Well Read Friends isn’t connected to Goodreads or Amazon.</p>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  // The invite: one button, which opens the box to paste into.
+  $("ask").hidden = false;
+  $("paste").hidden = true;
+  $("have").addEventListener("click", () => {
+    $("ask").hidden = true;
+    $("paste").hidden = false;
+    $("link").focus();
+  });
+  $("link").addEventListener("input", () => { $("wrong").textContent = ""; });
+  $("paste").addEventListener("submit", (e) => {
+    e.preventDefault();
+    // A bare code, a link, or a whole message with the link in it.
+    const pasted = $("link").value.toLowerCase();
+    const code = (pasted.match(/[?&]t=([0-9a-f]{32})(?![0-9a-z])/) || pasted.match(/(?:^|[^0-9a-z])([0-9a-f]{32})(?![0-9a-z])/) || [])[1];
+    if (code) location.href = `invite/?t=${code}`;
+    else $("wrong").textContent = "That doesn’t look like an invite. Check you copied all of it.";
+  });
+
+  // One book, end to end. The friends and what they say are made up.
+  const LAST = 61;
+  const said = [
+    { ch: 3, who: "Jess", words: "I’d have gone home from this party an hour ago." },
+    { ch: 19, who: "Rae", words: "Read this one out loud if you can. I did the voice." },
+    { ch: 34, who: "Jess", words: "I missed my bus stop." },
+    { ch: 43, who: "Rae", words: "All right, I’d like the house too." },
+    { ch: 58, who: "Jess", words: "I went back and read this one twice." },
+  ];
+  const friends = [{ name: "Rae", at: 0.65 }, { name: "Jess", at: 1 }];
+  const thought = ({ ch, who, words }) =>
+    `<li><span class="by"><b>${who}</b>, chapter ${ch}</span>${words}</li>`;
+
+  // Names sit over their ribbons, kept inside the line. When two would
+  // collide they share one, the way the app does it: "You and Rae".
+  const hangNames = (place) => {
+    const width = $("line").clientWidth;
+    const near = friends.find((f) => Math.abs(f.at - place) * (width - 28) < 44);
+    const tags = friends.filter((f) => f !== near).map((f) => ({ text: f.name, at: f.at, you: false }));
+    tags.push({ text: near ? `You and ${near.name}` : "You", at: place, you: true });
+    $("names").innerHTML = tags.map((t) => `<span class="name${t.you ? " you" : ""}">${t.text}</span>`).join("");
+    [...$("names").children].forEach((el, i) => {
+      const middle = 14 + (width - 28) * tags[i].at;
+      el.style.left = `${Math.max(0, Math.min(width - el.offsetWidth, middle - el.offsetWidth / 2))}px`;
+    });
+  };
+
+  const draw = () => {
+    const ch = Number($("at").value);
+    const place = (ch - 1) / (LAST - 1);
+    const ahead = said.filter((t) => t.ch > ch).length;
+    const left = ahead === 0 ? "" : `${ahead === 1 ? "1 thought" : `${ahead} thoughts`} ahead of you.`;
+    $("line").style.setProperty("--at", place);
+    $("where").textContent = `You’re on chapter ${ch} of ${LAST}.`;
+    $("at").setAttribute("aria-valuetext", `Chapter ${ch} of ${LAST}. ${left}`);
+    $("thoughts").innerHTML =
+      said.filter((t) => t.ch <= ch).map(thought).join("") + (left ? `<li class="ahead">${left}</li>` : "");
+    hangNames(place);
+  };
+  $("try").hidden = false;
+  $("invite-to-try").hidden = false;
+  $("at").addEventListener("input", draw);
+  addEventListener("resize", draw);
+  if (document.fonts) document.fonts.ready.then(draw);
+  draw();
+})();
+</script>
+</body>
+</html>
