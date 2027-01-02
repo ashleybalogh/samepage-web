@@ -1,0 +1,13 @@
+/* The plain pages: privacy, terms, import. Same paper and ink as the invite page. */
+body { margin: 0; background: #FBF9F4; color: #221E1B; font: 17px/1.6 Georgia, "Source Serif 4", serif; }
+main { max-width: 38rem; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+h1 { font-weight: 600; font-size: 1.8rem; line-height: 1.25; margin: 0 0 1rem; }
+h2 { font-weight: 600; font-size: 1.2rem; line-height: 1.35; margin: 2.2rem 0 .6rem; }
+p, ul { margin: 0 0 1rem; }
+ul { padding-left: 1.2rem; }
+li { margin: 0 0 .5rem; }
+a { color: #6D2233; }
+.meta { color: #6E655C; font: 15px/1.5 -apple-system, "Segoe UI", "Source Sans 3", sans-serif; }
+.draft { border-top: 1px solid #8A3324; border-bottom: 1px solid #8A3324; color: #8A3324; padding: .7rem 0; margin: 0 0 2rem; font: 600 15px/1.5 -apple-system, "Segoe UI", "Source Sans 3", sans-serif; }
+.todo { background: #EFE9DE; padding: 0 .3rem; }
+hr { border: 0; border-top: 1px solid #E5DFD5; margin: 2.5rem 0 1rem; }
